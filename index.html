@@ -40,6 +40,10 @@
             --error-border: #fecaca;
             --error-text: #b91c1c;
 
+            --success-bg: #f0fdf4;
+            --success-border: #bbf7d0;
+            --success-text: #166534;
+
             --danger: #dc2626;
             --danger-dark: #b91c1c;
 
@@ -88,6 +92,10 @@
             --error-border: #7f1d1d;
             --error-text: #fecaca;
 
+            --success-bg: #0b3b1e;
+            --success-border: #166534;
+            --success-text: #bbf7d0;
+
             --danger: #f87171;
             --danger-dark: #ef4444;
 
@@ -129,11 +137,18 @@
             position: relative;
         }
 
-        .theme-toggle {
+        /* ---------- Fixed top-right controls ---------- */
+        .top-controls {
             position: fixed;
             top: 1rem;
             right: 1rem;
             z-index: 50;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .theme-toggle {
             width: 42px;
             height: 42px;
             border-radius: 50%;
@@ -150,6 +165,30 @@
         .theme-toggle:hover { transform: translateY(-1px) scale(1.04); }
         .theme-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
         .theme-toggle i { font-size: 1rem; }
+
+        .settings-toggle {
+            height: 42px;
+            padding: 0 0.9rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-card);
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: transform 0.15s ease, background-color 0.25s ease, border-color 0.25s ease;
+        }
+        .settings-toggle:hover {
+            transform: translateY(-1px) scale(1.03);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .settings-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+        .settings-toggle i { font-size: 0.95rem; }
 
         .app-header { text-align: center; padding: 2.5rem 1.5rem 1.5rem; }
         .app-title {
@@ -200,7 +239,7 @@
             color: var(--text-soft);
             margin-bottom: 0.4rem;
         }
-        .form-control {
+        .form-control, .form-select {
             background: var(--input-bg);
             border: 1px solid var(--input-border);
             color: var(--text);
@@ -209,7 +248,7 @@
             transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.25s ease;
         }
         .form-control::placeholder { color: var(--muted); opacity: 0.8; }
-        .form-control:focus {
+        .form-control:focus, .form-select:focus {
             background: var(--input-bg);
             color: var(--text);
             border-color: var(--primary);
@@ -317,6 +356,7 @@
         .alert { border-radius: 0.6rem; font-size: 0.85rem; padding: 0.7rem 1rem; border: 1px solid transparent; }
         .alert-info { background: var(--alert-bg); border-color: var(--alert-border); color: var(--alert-text); }
         .alert-danger { background: var(--error-bg); border-color: var(--error-border); color: var(--error-text); }
+        .alert-success { background: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
         .alert ul { margin: 0.35rem 0 0; padding-left: 1.2rem; }
         .alert li { margin-bottom: 0.15rem; }
 
@@ -415,6 +455,266 @@
         .app-footer { text-align: center; padding: 1.25rem 1rem; color: var(--muted); font-size: 0.8rem; }
         .app-footer p { margin: 0; }
 
+        /* ---------- Settings modal ---------- */
+        .settings-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 150;
+            background: rgba(2, 6, 23, 0.65);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+        .settings-modal-backdrop.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .settings-modal {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+            max-width: 880px;
+            width: 100%;
+            max-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: translateY(12px) scale(0.97);
+            transition: transform 0.25s ease;
+        }
+        .settings-modal-backdrop.show .settings-modal {
+            transform: translateY(0) scale(1);
+        }
+        .settings-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text);
+            flex-shrink: 0;
+        }
+        .settings-modal-header .modal-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .settings-modal-header .modal-title i { color: var(--primary); }
+        .settings-modal-close {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 0.4rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .settings-modal-close:hover {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        /* Sidebar + content layout */
+        .settings-modal-main {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+        }
+        .settings-sidebar {
+            width: 190px;
+            flex-shrink: 0;
+            border-right: 1px solid var(--border);
+            padding: 0.9rem 0.6rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            overflow-y: auto;
+        }
+        .settings-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.5rem 0.7rem;
+            border-radius: 0.5rem;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-soft);
+            font-size: 0.83rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: left;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+        .settings-nav-item i {
+            width: 16px;
+            text-align: center;
+            font-size: 0.8rem;
+            opacity: 0.85;
+        }
+        .settings-nav-item:hover {
+            background: var(--bg);
+            color: var(--text);
+        }
+        .settings-nav-item.active {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .settings-nav-item.active i { opacity: 1; }
+
+        .settings-modal-body {
+            padding: 1.25rem 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+            min-width: 0;
+            scroll-behavior: smooth;
+        }
+
+        .settings-modal-footer {
+            padding: 0.9rem 1.25rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        .settings-note {
+            font-size: 0.72rem;
+            color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .settings-note i { opacity: 0.75; }
+
+        .settings-section {
+            margin-bottom: 1.75rem;
+            scroll-margin-top: 0.5rem;
+        }
+        .settings-section:last-child { margin-bottom: 0; }
+        .settings-section-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .settings-section-title i { color: var(--primary); }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.6rem;
+        }
+        .settings-row {
+            display: grid;
+            grid-template-columns: 140px 1fr 1fr;
+            gap: 0.6rem;
+            align-items: center;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            background: var(--bg);
+        }
+        .settings-row.shift-skipped {
+            opacity: 0.55;
+        }
+        .settings-row .shift-key {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-soft);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .settings-row .shift-key i { color: var(--primary); }
+        .settings-row .form-control {
+            font-size: 0.82rem;
+            padding: 0.35rem 0.6rem;
+            border-radius: 0.4rem;
+        }
+        .settings-row .form-check-input {
+            cursor: pointer;
+        }
+        .settings-row .form-check-input:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        .settings-row .skip-label {
+            font-size: 0.72rem;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .settings-saved-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.75rem;
+            color: var(--success-text);
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .settings-saved-badge.show { opacity: 1; }
+
+        @media (max-width: 720px) {
+            .settings-sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                flex-direction: row;
+                padding: 0.6rem;
+                overflow-x: auto;
+            }
+            .settings-nav-item { white-space: nowrap; }
+            .settings-modal-main { flex-direction: column; }
+        }
+
+        @media (max-width: 576px) {
+            .app-header { padding: 1.75rem 1rem 1rem; }
+            .app-title { font-size: 1.5rem; }
+            .content-wrapper { padding: 0 1rem 1.5rem; }
+            .card-body { padding: 1.1rem; }
+            .toolbar { align-items: stretch; }
+            .toolbar-actions { width: 100%; }
+            .toolbar-actions .btn { flex: 1; }
+            .top-controls { top: 0.6rem; right: 0.6rem; gap: 0.35rem; }
+            .theme-toggle { width: 38px; height: 38px; }
+            .settings-toggle { height: 38px; padding: 0 0.7rem; font-size: 0.78rem; }
+            .settings-row {
+                grid-template-columns: 1fr;
+                gap: 0.4rem;
+            }
+            .settings-modal-backdrop { padding: 0.75rem; }
+            .settings-modal { max-height: 92vh; }
+        }
+
         /* ---------- Easter egg modal ---------- */
         .easter-modal-backdrop {
             position: fixed;
@@ -486,26 +786,31 @@
             display: block;
             margin: 0 auto;
         }
-
-        @media (max-width: 576px) {
-            .app-header { padding: 1.75rem 1rem 1rem; }
-            .app-title { font-size: 1.5rem; }
-            .content-wrapper { padding: 0 1rem 1.5rem; }
-            .card-body { padding: 1.1rem; }
-            .toolbar { align-items: stretch; }
-            .toolbar-actions { width: 100%; }
-            .toolbar-actions .btn { flex: 1; }
-            .theme-toggle { top: 0.6rem; right: 0.6rem; width: 38px; height: 38px; }
-        }
+		
+		.theme-toggle i {
+			font-size: 1rem;
+			transition: transform 0.4s ease;
+		}
+		.theme-toggle:hover i {
+			transform: rotate(20deg) scale(1.1);
+		}
     </style>
 </head>
 
 <body>
     <div class="app-container">
-        <button class="theme-toggle" id="theme-toggle" type="button"
-                aria-label="Toggle dark mode" title="Toggle dark mode">
-            <i class="fas fa-moon" id="theme-icon"></i>
-        </button>
+        <!-- Top-right controls -->
+        <div class="top-controls">
+            <button class="settings-toggle" id="settings-toggle" type="button"
+                    aria-label="Open settings" title="Settings">
+                <i class="fas fa-gear"></i>
+                <span>Settings</span>
+            </button>
+            <button class="theme-toggle" id="theme-toggle" type="button"
+					aria-label="Toggle dark mode" title="Toggle dark mode">
+				<i class="fas fa-moon" id="theme-icon"></i>
+			</button>
+        </div>
 
         <header class="app-header">
             <h1 class="app-title">
@@ -516,6 +821,7 @@
         </header>
 
         <main class="content-wrapper">
+            <!-- ========== INPUT FORM CARD ========== -->
             <div id="input-form" class="card">
                 <div class="card-header">
                     <i class="fas fa-calendar-alt"></i>
@@ -535,7 +841,7 @@
                                 placeholder="morning&#9;afternoon&#9;night&#9;off" required
                                 aria-describedby="shift-help shift-error"></textarea>
                             <div id="shift-help" class="form-text">
-                                Enter shifts separated by tabs (<span class="tab-indicator">⇥</span>).
+                                Copy and paste your row from the Excel file or enter shifts separated by tabs (<span class="tab-indicator">⇥</span>).
                             </div>
 
                             <!-- Developer Mode only: clickable shift keys -->
@@ -607,6 +913,76 @@
         </footer>
     </div>
 
+    <!-- ========== SETTINGS MODAL ========== -->
+    <div class="settings-modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+        <div class="settings-modal">
+            <div class="settings-modal-header">
+                <span class="modal-title" id="settings-modal-title">
+                    <i class="fas fa-gear"></i> Settings
+                </span>
+                <button class="settings-modal-close" id="settings-modal-close" type="button" aria-label="Close settings">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="settings-modal-main">
+                <!-- Sidebar nav -->
+                <nav class="settings-sidebar" aria-label="Settings sections">
+                    <button type="button" class="settings-nav-item active" data-target="section-skip">
+                        <i class="fas fa-ban"></i> Skip shifts
+                    </button>
+                    <button type="button" class="settings-nav-item" data-target="section-mapping">
+                        <i class="fas fa-pen"></i> Labels &amp; locations
+                    </button>
+                </nav>
+
+                <!-- Body -->
+                <div class="settings-modal-body" id="settings-modal-body">
+                    <div class="settings-section" id="section-skip">
+                        <div class="settings-section-title">
+                            <i class="fas fa-ban"></i> Skip shifts
+                        </div>
+                        <p class="form-text mb-2">
+                            Toggle a shift to exclude it from the schedule and CSV export.
+                        </p>
+                        <div class="settings-grid" id="settings-skip-grid"></div>
+                    </div>
+
+                    <div class="settings-section" id="section-mapping">
+                        <div class="settings-section-title">
+                            <i class="fas fa-pen"></i> Custom labels &amp; locations
+                        </div>
+                        <p class="form-text mb-2">
+                            Override the subject text and location written to the CSV for each shift.
+                            Leave empty to use the default.
+                        </p>
+                        <div class="settings-grid" id="settings-mapping-grid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-modal-footer">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="settings-saved-badge" id="settings-saved-badge">
+                        <i class="fas fa-check"></i> Saved
+                    </span>
+                    <span class="settings-note">
+                        <i class="fas fa-database"></i>
+                        Settings are stored locally in this browser.
+                    </span>
+                </div>
+                <div class="ms-auto d-flex gap-2">
+                    <button type="button" class="btn btn-danger-outline" id="settings-reset-btn">
+                        <i class="fas fa-rotate-left me-1"></i> Reset settings
+                    </button>
+                    <button type="button" class="btn btn-primary" id="settings-done-btn">
+                        <i class="fas fa-check me-1"></i> Done
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Easter egg modal -->
     <div class="easter-modal-backdrop" id="easter-modal" role="dialog" aria-modal="true" aria-labelledby="easter-modal-title">
         <div class="easter-modal">
@@ -624,8 +1000,8 @@
     </div>
 
     <script>
-        // ---------- Shift definitions (unchanged mapping) ----------
-        const shifts = {
+        // ---------- Shift definitions (defaults) ----------
+        const DEFAULT_SHIFTS = {
             "morning":     { subject: "Morning",           start_time: "07:00", end_time: "14:12", all_day_event: false, location: "Bassona", days: 1, class: "morning-row",     icon: "sun" },
             "afternoon":   { subject: "Afternoon",         start_time: "14:10", end_time: "21:22", all_day_event: false, location: "Bassona", days: 1, class: "afternoon-row",   icon: "cloud-sun" },
             "night":       { subject: "Night",             start_time: "00:00", end_time: "07:12", all_day_event: false, location: "Bassona", days: 1, class: "night-row",       icon: "moon" },
@@ -643,8 +1019,66 @@
             "on-call":     { subject: "On-call",           start_time: "00:00", end_time: "00:00", all_day_event: true,  location: "",        days: 1, class: "oncall-row",      icon: "phone" }
         };
 
-        let csvData = [];
+        // ---------- Settings state ----------
+        const SETTINGS_KEY = 'noc-shifts-settings-v1';
 
+        let settings = {};
+
+        function loadSettings() {
+            try {
+                const raw = localStorage.getItem(SETTINGS_KEY);
+                if (raw) {
+                    settings = JSON.parse(raw);
+                }
+            } catch (e) {
+                console.warn('Failed to load settings:', e);
+                settings = {};
+            }
+            Object.keys(DEFAULT_SHIFTS).forEach(key => {
+                if (!settings[key]) {
+                    settings[key] = { skipped: false, subject: '', location: '' };
+                } else {
+                    settings[key] = {
+                        skipped: !!settings[key].skipped,
+                        subject: settings[key].subject || '',
+                        location: settings[key].location || ''
+                    };
+                }
+            });
+        }
+
+        function saveSettings() {
+            try {
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+                showSavedBadge();
+            } catch (e) {
+                console.warn('Failed to save settings:', e);
+            }
+        }
+
+        let savedBadgeTimer = null;
+        function showSavedBadge() {
+            const badge = document.getElementById('settings-saved-badge');
+            badge.classList.add('show');
+            clearTimeout(savedBadgeTimer);
+            savedBadgeTimer = setTimeout(() => badge.classList.remove('show'), 1800);
+        }
+
+        function getEffectiveShift(key) {
+            const base = DEFAULT_SHIFTS[key];
+            const over = settings[key] || {};
+            return {
+                ...base,
+                subject:  over.subject  !== '' && over.subject  !== undefined ? over.subject  : base.subject,
+                location: over.location !== '' && over.location !== undefined ? over.location : base.location
+            };
+        }
+
+        function isShiftSkipped(key) {
+            return !!(settings[key] && settings[key].skipped);
+        }
+
+        // ---------- DOM refs ----------
         const form         = document.getElementById('shift-form');
         const startDateEl  = document.getElementById('start-date');
         const shiftInput   = document.getElementById('shift-input');
@@ -656,16 +1090,20 @@
         const inputForm    = document.getElementById('input-form');
 
         // ---------- Theme ----------
-        const themeToggle = document.getElementById('theme-toggle');
-        const themeIcon   = document.getElementById('theme-icon');
+		const themeToggle = document.getElementById('theme-toggle');
+		const themeIcon   = document.getElementById('theme-icon');
 
-        function applyTheme(theme) {
-            document.documentElement.setAttribute('data-theme', theme);
-            themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
-            const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
-            themeToggle.setAttribute('aria-label', label);
-            themeToggle.title = label;
-        }
+		function applyTheme(theme) {
+			document.documentElement.setAttribute('data-theme', theme);
+			// light -> mostra luna (azione: passa a dark)
+			// dark  -> mostra sole (azione: passa a light)
+			themeIcon.className = theme === 'dark'
+				? 'fas fa-sun'
+				: 'fas fa-moon';
+			const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+			themeToggle.setAttribute('aria-label', label);
+			themeToggle.title = label;
+		}
 
         function initTheme() {
             const saved = localStorage.getItem('shifts-theme');
@@ -683,8 +1121,167 @@
 
         initTheme();
 
+        // ---------- Settings modal open/close ----------
+        const settingsModal        = document.getElementById('settings-modal');
+        const settingsToggleBtn    = document.getElementById('settings-toggle');
+        const settingsModalClose   = document.getElementById('settings-modal-close');
+        const settingsDoneBtn      = document.getElementById('settings-done-btn');
+        const settingsModalBody    = document.getElementById('settings-modal-body');
+        const settingsNavItems     = Array.from(document.querySelectorAll('.settings-nav-item'));
+
+        function openSettingsModal() {
+            settingsModal.classList.add('show');
+            // reset scroll position & active nav
+            settingsModalBody.scrollTop = 0;
+            setActiveNav('section-skip');
+        }
+        function closeSettingsModal() {
+            settingsModal.classList.remove('show');
+        }
+
+        function setActiveNav(sectionId) {
+            settingsNavItems.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.target === sectionId);
+            });
+        }
+
+        settingsToggleBtn.addEventListener('click', openSettingsModal);
+        settingsModalClose.addEventListener('click', closeSettingsModal);
+        settingsDoneBtn.addEventListener('click', closeSettingsModal);
+        settingsModal.addEventListener('click', (e) => {
+            if (e.target === settingsModal) closeSettingsModal();
+        });
+
+        // Sidebar navigation
+        settingsNavItems.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = document.getElementById(btn.dataset.target);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    setActiveNav(btn.dataset.target);
+                }
+            });
+        });
+
+        // Update active nav on scroll
+        settingsModalBody.addEventListener('scroll', () => {
+            const scrollTop = settingsModalBody.scrollTop;
+            const sections = ['section-skip', 'section-mapping']
+                .map(id => document.getElementById(id))
+                .filter(Boolean);
+            let current = sections[0];
+            for (const sec of sections) {
+                if (sec.offsetTop - settingsModalBody.offsetTop - 20 <= scrollTop) {
+                    current = sec;
+                }
+            }
+            if (current) setActiveNav(current.id);
+        }, { passive: true });
+
+        // Esc closes settings modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && settingsModal.classList.contains('show')) {
+                closeSettingsModal();
+            }
+        });
+
+        // ---------- Build settings UI ----------
+        const settingsSkipGrid    = document.getElementById('settings-skip-grid');
+        const settingsMappingGrid = document.getElementById('settings-mapping-grid');
+
+        function buildSettingsUI() {
+            settingsSkipGrid.innerHTML = '';
+            settingsMappingGrid.innerHTML = '';
+
+            Object.keys(DEFAULT_SHIFTS).forEach(key => {
+                const def = DEFAULT_SHIFTS[key];
+
+                // --- Skip grid ---
+                const skipRow = document.createElement('div');
+                skipRow.className = 'settings-row';
+                skipRow.dataset.key = key;
+
+                const skipCheck = document.createElement('input');
+                skipCheck.type = 'checkbox';
+                skipCheck.className = 'form-check-input';
+                skipCheck.checked = !!settings[key].skipped;
+                skipCheck.id = 'skip-' + key;
+                skipCheck.addEventListener('change', () => {
+                    settings[key].skipped = skipCheck.checked;
+                    skipRow.classList.toggle('shift-skipped', skipCheck.checked);
+                    saveSettings();
+                    clearError();
+                });
+
+                const skipLabel = document.createElement('label');
+                skipLabel.className = 'skip-label';
+                skipLabel.htmlFor = 'skip-' + key;
+                skipLabel.innerHTML = `<i class="fas fa-${def.icon}"></i> Skip "${key}"`;
+
+                const skipInfo = document.createElement('span');
+                skipInfo.className = 'form-text';
+                skipInfo.style.fontSize = '0.72rem';
+                skipInfo.textContent = `Default: ${def.subject} · ${def.location || 'no location'}`;
+
+                skipRow.appendChild(skipCheck);
+                skipRow.appendChild(skipLabel);
+                skipRow.appendChild(skipInfo);
+                if (skipCheck.checked) skipRow.classList.add('shift-skipped');
+
+                settingsSkipGrid.appendChild(skipRow);
+
+                // --- Mapping grid ---
+                const mapRow = document.createElement('div');
+                mapRow.className = 'settings-row';
+                mapRow.dataset.key = key;
+
+                const mapKey = document.createElement('div');
+                mapKey.className = 'shift-key';
+                mapKey.innerHTML = `<i class="fas fa-${def.icon}"></i> ${key}`;
+
+                const subjInput = document.createElement('input');
+                subjInput.type = 'text';
+                subjInput.className = 'form-control';
+                subjInput.placeholder = def.subject;
+                subjInput.value = settings[key].subject;
+                subjInput.setAttribute('aria-label', `Subject override for ${key}`);
+                subjInput.addEventListener('input', () => {
+                    settings[key].subject = subjInput.value;
+                    saveSettings();
+                });
+
+                const locInput = document.createElement('input');
+                locInput.type = 'text';
+                locInput.className = 'form-control';
+                locInput.placeholder = def.location || '(none)';
+                locInput.value = settings[key].location;
+                locInput.setAttribute('aria-label', `Location override for ${key}`);
+                locInput.addEventListener('input', () => {
+                    settings[key].location = locInput.value;
+                    saveSettings();
+                });
+
+                mapRow.appendChild(mapKey);
+                mapRow.appendChild(subjInput);
+                mapRow.appendChild(locInput);
+
+                settingsMappingGrid.appendChild(mapRow);
+            });
+        }
+
+        // Reset settings button
+        document.getElementById('settings-reset-btn').addEventListener('click', () => {
+            settings = {};
+            Object.keys(DEFAULT_SHIFTS).forEach(key => {
+                settings[key] = { skipped: false, subject: '', location: '' };
+            });
+            saveSettings();
+            buildSettingsUI();
+            clearError();
+        });
+
         // ---------- Shift chips (Developer Mode) ----------
-        Object.keys(shifts).forEach(key => {
+        Object.keys(DEFAULT_SHIFTS).forEach(key => {
             const chip = document.createElement('button');
             chip.type = 'button';
             chip.className = 'shift-chip';
@@ -751,7 +1348,7 @@
 
             const invalid = [];
             tokens.forEach((token, idx) => {
-                if (!Object.prototype.hasOwnProperty.call(shifts, token)) {
+                if (!Object.prototype.hasOwnProperty.call(DEFAULT_SHIFTS, token)) {
                     invalid.push({ token, idx: idx + 1 });
                 }
             });
@@ -786,14 +1383,27 @@
             csvData = [];
 
             let currentDate = new Date(startDate);
+            let skippedCount = 0;
+            let generatedCount = 0;
 
             tokens.forEach(shiftKey => {
-                const shift = shifts[shiftKey];
+                if (isShiftSkipped(shiftKey)) {
+                    skippedCount++;
+                    currentDate = new Date(Date.UTC(
+                        currentDate.getUTCFullYear(),
+                        currentDate.getUTCMonth(),
+                        currentDate.getUTCDate() + 1
+                    ));
+                    return;
+                }
+
+                const baseShift = DEFAULT_SHIFTS[shiftKey];
+                const shift = getEffectiveShift(shiftKey);
 
                 const endDate = new Date(Date.UTC(
                     currentDate.getUTCFullYear(),
                     currentDate.getUTCMonth(),
-                    currentDate.getUTCDate() + (shift.days - 1)
+                    currentDate.getUTCDate() + (baseShift.days - 1)
                 ));
 
                 const dateOptions = { weekday: 'short', day: 'numeric', month: 'short' };
@@ -805,29 +1415,31 @@
                 const dayIndex = currentDate.getDay();
                 const dayName = dayNames[dayIndex];
 
-                let endTime = shift.end_time;
+                let endTime = baseShift.end_time;
                 if (shiftKey === 'normal' && dayIndex === 5) {
                     endTime = "16:30";
                 }
 
                 const row = document.createElement('tr');
-                row.classList.add(shift.class);
+                row.classList.add(baseShift.class);
                 row.innerHTML = `
                     <td>${dayName}</td>
                     <td>${formattedDate}</td>
                     <td>
                         <span class="shift-cell">
-                            <i class="fas fa-${shift.icon}"></i>
+                            <i class="fas fa-${baseShift.icon}"></i>
                             ${shift.subject}
                         </span>
                     </td>
-                    <td>${shift.start_time}</td>
+                    <td>${baseShift.start_time}</td>
                     <td>${endTime}</td>
                     <td>${shift.location}</td>
                 `;
                 scheduleBody.appendChild(row);
 
-                csvData.push(`"${shift.subject}","${startDateStr}","${shift.start_time}","${endDateStr}","${endTime}","${shift.all_day_event}","${shift.location}"`);
+                csvData.push(`"${shift.subject}","${startDateStr}","${baseShift.start_time}","${endDateStr}","${endTime}","${baseShift.all_day_event}","${shift.location}"`);
+
+                generatedCount++;
 
                 currentDate = new Date(Date.UTC(
                     currentDate.getUTCFullYear(),
@@ -836,9 +1448,26 @@
                 ));
             });
 
+            if (generatedCount === 0) {
+                showError('All shifts were skipped.', [
+                    'Every shift in your sequence is marked as "skipped" in Settings.',
+                    'Uncheck at least one shift or adjust your sequence.'
+                ]);
+                return;
+            }
+
             outputDiv.classList.remove('d-none');
             requestAnimationFrame(() => outputDiv.classList.add('show'));
             inputForm.style.display = 'none';
+
+            if (skippedCount > 0) {
+                const notice = document.createElement('div');
+                notice.className = 'alert alert-info mt-3';
+                notice.innerHTML = `<i class="fas fa-info-circle me-2"></i>
+                    <strong>${skippedCount}</strong> shift${skippedCount > 1 ? 's were' : ' was'} skipped per your settings.`;
+                const toolbar = outputDiv.querySelector('.toolbar');
+                toolbar.insertAdjacentElement('afterend', notice);
+            }
         });
 
         // ---------- Back ----------
@@ -848,6 +1477,7 @@
             outputDiv.classList.remove('show');
             setTimeout(() => {
                 outputDiv.classList.add('d-none');
+                outputDiv.querySelectorAll('.toolbar + .alert').forEach(el => el.remove());
                 inputForm.style.display = 'block';
             }, 300);
         });
@@ -916,6 +1546,10 @@
                 document.getElementById('year-suffix').textContent = '-' + year;
             }
         })();
+
+        // ---------- Init ----------
+        loadSettings();
+        buildSettingsUI();
     </script>
 </body>
 
