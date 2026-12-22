@@ -1,243 +1,922 @@
-    <!DOCTYPE html>
-    <html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
 
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Shifts to CSV</title>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-        <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
-        <link rel="stylesheet" href="style.css">
-    </head>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOC Shifts to CSV</title>
 
-    <body>
-        <div class="app-container">
-            <header class="app-header">
-                <h1 class="app-title">Shifts to CSV</h1>
-                <p class="app-description">Generate and export your work schedule</p>
-            </header>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-            <main class="content-wrapper">
-                <div id="input-form" class="card">
-                    <div class="card-header d-flex align-items-center">
-                        <i class="fas fa-calendar-alt me-2"></i>
-                        <span>Create Schedule</span>
-                    </div>
-                    <div class="card-body">
-                        <form id="shift-form">
-                            <div class="mb-3">
-                                <label for="start-date" class="form-label">Start Date</label>
-                                <input type="date" class="form-control focus-visible" id="start-date" required>
-                                <div class="form-text">First day of your schedule</div>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-soft: rgba(37, 99, 235, 0.12);
+
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text: #0f172a;
+            --text-soft: #334155;
+            --muted: #64748b;
+
+            --input-bg: #ffffff;
+            --input-border: #e2e8f0;
+            --input-focus-ring: rgba(37, 99, 235, 0.18);
+
+            --thead-bg: #0f172a;
+            --thead-text: #f8fafc;
+
+            --alert-bg: #eff6ff;
+            --alert-border: #bfdbfe;
+            --alert-text: #1e40af;
+
+            --error-bg: #fef2f2;
+            --error-border: #fecaca;
+            --error-text: #b91c1c;
+
+            --danger: #dc2626;
+            --danger-dark: #b91c1c;
+
+            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.04);
+            --shadow-btn: 0 4px 12px rgba(37, 99, 235, 0.25);
+            --shadow-danger: 0 4px 12px rgba(220, 38, 38, 0.25);
+
+            --morning: #fef3c7;
+            --afternoon: #dbeafe;
+            --night: #e0e7ff;
+            --evening: #ede9fe;
+            --normal: #dcfce7;
+            --weekend: #fce7f3;
+            --holiday: #fee2e2;
+            --off: #f1f5f9;
+            --vacation: #ccfbf1;
+            --sick: #fef9c3;
+            --oncall: #e0f2fe;
+        }
+
+        [data-theme="dark"] {
+            --primary: #60a5fa;
+            --primary-dark: #3b82f6;
+            --primary-soft: rgba(96, 165, 250, 0.15);
+
+            --bg: #0b1220;
+            --card-bg: #111a2e;
+            --border: #1e293b;
+            --border-strong: #334155;
+            --text: #e2e8f0;
+            --text-soft: #cbd5e1;
+            --muted: #94a3b8;
+
+            --input-bg: #0f172a;
+            --input-border: #334155;
+            --input-focus-ring: rgba(96, 165, 250, 0.25);
+
+            --thead-bg: #0f172a;
+            --thead-text: #e2e8f0;
+
+            --alert-bg: #0f2a4a;
+            --alert-border: #1e4a7a;
+            --alert-text: #bfdbfe;
+
+            --error-bg: #3b0d0d;
+            --error-border: #7f1d1d;
+            --error-text: #fecaca;
+
+            --danger: #f87171;
+            --danger-dark: #ef4444;
+
+            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+            --shadow-btn: 0 4px 12px rgba(96, 165, 250, 0.25);
+            --shadow-danger: 0 4px 12px rgba(248, 113, 113, 0.25);
+
+            --morning: #3b2f0b;
+            --afternoon: #0f2a4a;
+            --night: #1e1b4b;
+            --evening: #2e1065;
+            --normal: #0b3b1e;
+            --weekend: #3b1030;
+            --holiday: #3b0d0d;
+            --off: #1e293b;
+            --vacation: #0b3b36;
+            --sick: #3b3a0b;
+            --oncall: #0b2e3b;
+        }
+
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 50;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.15s ease, background-color 0.25s ease, border-color 0.25s ease;
+        }
+        .theme-toggle:hover { transform: translateY(-1px) scale(1.04); }
+        .theme-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+        .theme-toggle i { font-size: 1rem; }
+
+        .app-header { text-align: center; padding: 2.5rem 1.5rem 1.5rem; }
+        .app-title {
+            font-size: 1.9rem;
+            font-weight: 700;
+            margin: 0;
+            letter-spacing: -0.02em;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .app-title i { color: var(--primary); }
+        .app-description { color: var(--muted); margin: 0.4rem 0 0; font-size: 0.95rem; }
+
+        .content-wrapper {
+            flex: 1;
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 1.5rem 2rem;
+        }
+
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            background: var(--card-bg);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid var(--border);
+            padding: 1.1rem 1.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text);
+        }
+        .card-header i { color: var(--primary); }
+        .card-body { padding: 1.5rem; }
+
+        .form-label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--text-soft);
+            margin-bottom: 0.4rem;
+        }
+        .form-control {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text);
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.25s ease;
+        }
+        .form-control::placeholder { color: var(--muted); opacity: 0.8; }
+        .form-control:focus {
+            background: var(--input-bg);
+            color: var(--text);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.2rem var(--input-focus-ring);
+        }
+        .form-control.is-invalid {
+            border-color: var(--error-text);
+            box-shadow: 0 0 0 0.2rem rgba(185, 28, 28, 0.15);
+        }
+        .form-text { color: var(--muted); font-size: 0.8rem; }
+        .tab-indicator {
+            display: inline-block;
+            padding: 0 0.35rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 0.3rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+
+        /* ---------- Developer mode: shift chips ---------- */
+        .shift-chips-wrapper {
+            margin-top: 0.75rem;
+            padding: 0.75rem;
+            border: 1px dashed var(--border-strong);
+            border-radius: 0.5rem;
+            background: var(--bg);
+        }
+        .shift-chips-wrapper.hidden { display: none; }
+        .shift-chips-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .shift-chips-label i { color: var(--primary); }
+        .shift-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+        .shift-chip {
+            font-size: 0.72rem;
+            font-weight: 500;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text-soft);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+        }
+        .shift-chip:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .btn {
+            border-radius: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 0.55rem 1.1rem;
+            transition: all 0.15s ease;
+        }
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+        [data-theme="dark"] .btn-primary { color: #0b1220; }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-btn);
+        }
+        .btn-outline-secondary {
+            border-color: var(--border-strong);
+            color: var(--text-soft);
+            background: transparent;
+        }
+        .btn-outline-secondary:hover {
+            background: var(--bg);
+            border-color: var(--border-strong);
+            color: var(--text);
+        }
+
+        .btn-danger-outline {
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            background: transparent;
+        }
+        .btn-danger-outline:hover {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-danger);
+        }
+        [data-theme="dark"] .btn-danger-outline:hover { color: #0b1220; }
+
+        .alert { border-radius: 0.6rem; font-size: 0.85rem; padding: 0.7rem 1rem; border: 1px solid transparent; }
+        .alert-info { background: var(--alert-bg); border-color: var(--alert-border); color: var(--alert-text); }
+        .alert-danger { background: var(--error-bg); border-color: var(--error-border); color: var(--error-text); }
+        .alert ul { margin: 0.35rem 0 0; padding-left: 1.2rem; }
+        .alert li { margin-bottom: 0.15rem; }
+
+        #output { margin-top: 1.5rem; }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .toolbar-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text);
+        }
+        .toolbar-title i { color: var(--primary); }
+        .toolbar-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+        .table-container {
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            background: var(--card-bg);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+        .table-responsive { max-height: 480px; overflow: auto; }
+        .table {
+            margin: 0;
+            font-size: 0.88rem;
+            --bs-table-bg: transparent;
+            --bs-table-color: var(--text);
+            color: var(--text);
+        }
+        .table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: var(--thead-bg);
+            color: var(--thead-text);
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border: none;
+            padding: 0.75rem 0.9rem;
+            white-space: nowrap;
+        }
+        .table tbody td {
+            padding: 0.65rem 0.9rem;
+            vertical-align: middle;
+            border-color: var(--border);
+            color: var(--text);
+        }
+        .table tbody tr:last-child td { border-bottom: none; }
+
+        .morning-row    { background: var(--morning) !important; }
+        .afternoon-row  { background: var(--afternoon) !important; }
+        .night-row      { background: var(--night) !important; }
+        .evening-row    { background: var(--evening) !important; }
+        .normal-row     { background: var(--normal) !important; }
+        .w-night-row    { background: var(--weekend) !important; }
+        .w-morning-row  { background: var(--weekend) !important; }
+        .w-afternoon-row{ background: var(--weekend) !important; }
+        .h-night-row    { background: var(--holiday) !important; }
+        .h-morning-row  { background: var(--holiday) !important; }
+        .h-afternoon-row{ background: var(--holiday) !important; }
+        .off-row        { background: var(--off) !important; color: var(--muted); }
+        .vacation-row   { background: var(--vacation) !important; }
+        .sickleave-row  { background: var(--sick) !important; }
+        .oncall-row     { background: var(--oncall) !important; }
+
+        [data-theme="dark"] .table tbody td { color: var(--text); }
+
+        .shift-cell {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .shift-cell i { opacity: 0.75; }
+
+        #output {
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        #output.show { opacity: 1; transform: translateY(0); }
+
+        .app-footer { text-align: center; padding: 1.25rem 1rem; color: var(--muted); font-size: 0.8rem; }
+        .app-footer p { margin: 0; }
+
+        /* ---------- Easter egg modal ---------- */
+        .easter-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(2, 6, 23, 0.75);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+        .easter-modal-backdrop.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .easter-modal {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+            max-width: 560px;
+            width: 100%;
+            overflow: hidden;
+            transform: translateY(12px) scale(0.97);
+            transition: transform 0.25s ease;
+        }
+        .easter-modal-backdrop.show .easter-modal {
+            transform: translateY(0) scale(1);
+        }
+        .easter-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 1.1rem;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+        .easter-modal-close {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 0.4rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .easter-modal-close:hover {
+            background: var(--bg);
+            color: var(--text);
+        }
+        .easter-modal-body {
+            padding: 1rem;
+            text-align: center;
+        }
+        .easter-modal-body img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 0.6rem;
+            display: block;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 576px) {
+            .app-header { padding: 1.75rem 1rem 1rem; }
+            .app-title { font-size: 1.5rem; }
+            .content-wrapper { padding: 0 1rem 1.5rem; }
+            .card-body { padding: 1.1rem; }
+            .toolbar { align-items: stretch; }
+            .toolbar-actions { width: 100%; }
+            .toolbar-actions .btn { flex: 1; }
+            .theme-toggle { top: 0.6rem; right: 0.6rem; width: 38px; height: 38px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <button class="theme-toggle" id="theme-toggle" type="button"
+                aria-label="Toggle dark mode" title="Toggle dark mode">
+            <i class="fas fa-moon" id="theme-icon"></i>
+        </button>
+
+        <header class="app-header">
+            <h1 class="app-title">
+                <i class="fas fa-file-csv"></i>
+                NOC Shifts to CSV
+            </h1>
+            <p class="app-description">Generate and export your work schedule</p>
+        </header>
+
+        <main class="content-wrapper">
+            <div id="input-form" class="card">
+                <div class="card-header">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Create Schedule</span>
+                </div>
+                <div class="card-body">
+                    <form id="shift-form" novalidate>
+                        <div class="mb-3">
+                            <label for="start-date" class="form-label">Start Date</label>
+                            <input type="date" class="form-control" id="start-date" required>
+                            <div class="form-text">First day of your schedule</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="shift-input" class="form-label">Shift Sequence</label>
+                            <textarea class="form-control" id="shift-input" rows="3"
+                                placeholder="morning&#9;afternoon&#9;night&#9;off" required
+                                aria-describedby="shift-help shift-error"></textarea>
+                            <div id="shift-help" class="form-text">
+                                Enter shifts separated by tabs (<span class="tab-indicator">⇥</span>).
                             </div>
-                            
-                            <div class="mb-3">
-                                <label for="shift-input" class="form-label">Shift Sequence</label>
-                                <div class="input-group mb-2">
-                                    <textarea class="form-control focus-visible" id="shift-input" rows="3" placeholder="morning&#9;afternoon&#9;night&#9;off" required></textarea>
+
+                            <!-- Developer Mode only: clickable shift keys -->
+                            <div class="shift-chips-wrapper hidden" id="shift-chips-wrapper">
+                                <div class="shift-chips-label">
+                                    <i class="fas fa-code"></i> Click to add
                                 </div>
-                                <div class="form-text">Enter shifts separated by tabs (<span class="tab-indicator">⇥</span>)</div>
+                                <div class="shift-chips" id="shift-chips" aria-label="Valid shift keys"></div>
                             </div>
-                            
-                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                                <button type="reset" class="btn btn-outline-secondary me-md-2">
-                                    <i class="fas fa-undo me-1"></i> Reset
-                                </button>
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="fas fa-calendar-check me-1"></i> Generate Schedule
-                                </button>
-                            </div>
-                        </form>
+                        </div>
+
+                        <div id="shift-error" class="alert alert-danger d-none" role="alert" aria-live="assertive"></div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                            <button type="reset" class="btn btn-danger-outline" id="reset-btn">
+                                <i class="fas fa-undo me-1"></i> Reset
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-calendar-check me-1"></i> Generate Schedule
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="output" class="d-none">
+                <div class="toolbar">
+                    <div class="toolbar-title">
+                        <i class="fas fa-table-list"></i>
+                        Generated Schedule
+                    </div>
+                    <div class="toolbar-actions">
+                        <button id="back-btn" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1"></i> Back
+                        </button>
+                        <button id="download-btn" class="btn btn-primary">
+                            <i class="fas fa-download me-1"></i> Download CSV
+                        </button>
                     </div>
                 </div>
 
-                <div id="output" class="d-none">
-                    <div class="toolbar">
-                        <div class="toolbar-title">Generated Schedule</div>
-                        <div class="toolbar-actions">
-                            <button id="back-btn" class="btn btn-outline-secondary">
-                                <i class="fas fa-arrow-left me-1"></i> Back
-                            </button>
-                            <button id="download-btn" class="btn btn-primary">
-                                <i class="fas fa-download me-1"></i> Download CSV
-                            </button>
-                        </div>
-                    </div>
-                    
-                    <div class="alert alert-info" role="alert">
-                        <i class="fas fa-info-circle me-2"></i> This schedule is ready to be imported into your calendar application.
-                    </div>
-                    
-                    <div class="table-container">
-                        <div class="table-responsive">
-                            <table class="table table-bordered">
-                                <thead class="table-dark">
-                                    <tr>
-                                        <th>Day</th>
-                                        <th>Date</th>
-                                        <th>Shift</th>
-                                        <th>Start Time</th>
-                                        <th>End Time</th>
-                                        <th>Location</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="schedule-body"></tbody>
-                            </table>
-                        </div>
-                    </div>
+                <div class="alert alert-info" role="alert">
+                    <i class="fas fa-info-circle me-2"></i>
+                    This schedule is ready to be imported into your calendar application.
                 </div>
-            </main>
 
-            <footer class="app-footer">
-                <div class="container">
-                    <p>&copy; 2024<script>new Date().getFullYear()>2024&&document.write("-"+new Date().getFullYear());</script> Mattia Rigo. All rights reserved.</p>
+                <div class="table-container">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Day</th>
+                                    <th>Date</th>
+                                    <th>Shift</th>
+                                    <th>Start Time</th>
+                                    <th>End Time</th>
+                                    <th>Location</th>
+                                </tr>
+                            </thead>
+                            <tbody id="schedule-body"></tbody>
+                        </table>
+                    </div>
                 </div>
-            </footer>
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <p>&copy; 2024<span id="year-suffix"></span> Mattia Rigo. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- Easter egg modal -->
+    <div class="easter-modal-backdrop" id="easter-modal" role="dialog" aria-modal="true" aria-labelledby="easter-modal-title">
+        <div class="easter-modal">
+            <div class="easter-modal-header">
+                <span id="easter-modal-title"></span>
+                <button class="easter-modal-close" id="easter-modal-close" type="button" aria-label="Close">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+            <div class="easter-modal-body">
+                <img src="https://i.etsystatic.com/65928721/r/il/46617e/8341972617/il_570xN.8341972617_5lk5.jpg"
+                     alt="NOC easter egg">
+            </div>
         </div>
+    </div>
 
-        <script>
-            // Define shift details
-            const shifts = {
-                "morning": { subject: "Morning", start_time: "07:00", end_time: "14:12", all_day_event: false, location: "Bassona", days: 1, class: "morning-row", icon: "sun" },
-                "afternoon": { subject: "Afternoon", start_time: "14:10", end_time: "21:22", all_day_event: false, location: "Bassona", days: 1, class: "afternoon-row", icon: "cloud-sun" },
-                "night": { subject: "Night", start_time: "00:00", end_time: "07:12", all_day_event: false, location: "Bassona", days: 1, class: "night-row", icon: "moon" },
-                "evening": { subject: "Evening", start_time: "21:15", end_time: "04:27", all_day_event: false, location: "Bassona", days: 2, class: "evening-row", icon: "cloud-moon" },
-                "normal": { subject: "Normal", start_time: "08:30", end_time: "17:00", all_day_event: false, location: "Bassona", days: 1, class: "normal-row", icon: "business-time" },
-                "w-night": { subject: "Weekend Night", start_time: "00:00", end_time: "08:00", all_day_event: false, location: "Home", days: 1, class: "w-night-row", icon: "moon" },
-                "w-morning": { subject: "Weekend Morning", start_time: "08:00", end_time: "16:00", all_day_event: false, location: "Home", days: 1, class: "w-morning-row", icon: "sun" },
-                "w-afternoon": { subject: "Weekend Afternoon", start_time: "16:00", end_time: "00:00", all_day_event: false, location: "Home", days: 2, class: "w-afternoon-row", icon: "cloud-sun" },
-                "h-night": { subject: "Holiday Night", start_time: "00:00", end_time: "08:00", all_day_event: false, location: "Home", days: 1, class: "h-night-row", icon: "moon" },
-                "h-morning": { subject: "Holiday Morning", start_time: "08:00", end_time: "16:00", all_day_event: false, location: "Home", days: 1, class: "h-morning-row", icon: "sun" },
-                "h-afternoon": { subject: "Holiday Afternoon", start_time: "16:00", end_time: "00:00", all_day_event: false, location: "Home", days: 2, class: "h-afternoon-row", icon: "cloud-sun" },
-                "off": { subject: "Off", start_time: "00:00", end_time: "00:00", all_day_event: true, location: "", days: 1, class: "off-row", icon: "coffee" },
-                "vacation": { subject: "Vacation", start_time: "00:00", end_time: "00:00", all_day_event: true, location: "", days: 1, class: "vacation-row", icon: "umbrella-beach" },
-                "sick leave": { subject: "Sick Leave", start_time: "00:00", end_time: "00:00", all_day_event: true, location: "", days: 1, class: "sickleave-row", icon: "head-side-cough" },
-                "on-call": { subject: "On-call", start_time: "00:00", end_time: "00:00", all_day_event: true, location: "", days: 1, class: "oncall-row", icon: "phone" }
-            };
+    <script>
+        // ---------- Shift definitions (unchanged mapping) ----------
+        const shifts = {
+            "morning":     { subject: "Morning",           start_time: "07:00", end_time: "14:12", all_day_event: false, location: "Bassona", days: 1, class: "morning-row",     icon: "sun" },
+            "afternoon":   { subject: "Afternoon",         start_time: "14:10", end_time: "21:22", all_day_event: false, location: "Bassona", days: 1, class: "afternoon-row",   icon: "cloud-sun" },
+            "night":       { subject: "Night",             start_time: "00:00", end_time: "07:12", all_day_event: false, location: "Bassona", days: 1, class: "night-row",       icon: "moon" },
+            "evening":     { subject: "Evening",           start_time: "21:15", end_time: "04:27", all_day_event: false, location: "Bassona", days: 2, class: "evening-row",     icon: "cloud-moon" },
+            "normal":      { subject: "Normal",            start_time: "08:30", end_time: "17:00", all_day_event: false, location: "Bassona", days: 1, class: "normal-row",      icon: "business-time" },
+            "w-night":     { subject: "Weekend Night",     start_time: "00:00", end_time: "08:00", all_day_event: false, location: "Home",    days: 1, class: "w-night-row",     icon: "moon" },
+            "w-morning":   { subject: "Weekend Morning",   start_time: "08:00", end_time: "16:00", all_day_event: false, location: "Home",    days: 1, class: "w-morning-row",   icon: "sun" },
+            "w-afternoon": { subject: "Weekend Afternoon", start_time: "16:00", end_time: "00:00", all_day_event: false, location: "Home",    days: 2, class: "w-afternoon-row", icon: "cloud-sun" },
+            "h-night":     { subject: "Holiday Night",     start_time: "00:00", end_time: "08:00", all_day_event: false, location: "Home",    days: 1, class: "h-night-row",     icon: "moon" },
+            "h-morning":   { subject: "Holiday Morning",   start_time: "08:00", end_time: "16:00", all_day_event: false, location: "Home",    days: 1, class: "h-morning-row",   icon: "sun" },
+            "h-afternoon": { subject: "Holiday Afternoon", start_time: "16:00", end_time: "00:00", all_day_event: false, location: "Home",    days: 2, class: "h-afternoon-row", icon: "cloud-sun" },
+            "off":         { subject: "Off",               start_time: "00:00", end_time: "00:00", all_day_event: true,  location: "",        days: 1, class: "off-row",         icon: "coffee" },
+            "vacation":    { subject: "Vacation",          start_time: "00:00", end_time: "00:00", all_day_event: true,  location: "",        days: 1, class: "vacation-row",    icon: "umbrella-beach" },
+            "sick leave":  { subject: "Sick Leave",        start_time: "00:00", end_time: "00:00", all_day_event: true,  location: "",        days: 1, class: "sickleave-row",   icon: "head-side-cough" },
+            "on-call":     { subject: "On-call",           start_time: "00:00", end_time: "00:00", all_day_event: true,  location: "",        days: 1, class: "oncall-row",      icon: "phone" }
+        };
 
-            let csvData = [];
+        let csvData = [];
 
-            // Handle form submission
-            document.getElementById('shift-form').addEventListener('submit', function (e) {
-                e.preventDefault();
+        const form         = document.getElementById('shift-form');
+        const startDateEl  = document.getElementById('start-date');
+        const shiftInput   = document.getElementById('shift-input');
+        const errorBox     = document.getElementById('shift-error');
+        const chipsBox     = document.getElementById('shift-chips');
+        const chipsWrapper = document.getElementById('shift-chips-wrapper');
+        const scheduleBody = document.getElementById('schedule-body');
+        const outputDiv    = document.getElementById('output');
+        const inputForm    = document.getElementById('input-form');
 
-                const startDate = new Date(document.getElementById('start-date').value);
-                let shiftSequence = document.getElementById('shift-input').value.split('\t').map(s => s.trim());
-            
-                const scheduleBody = document.getElementById('schedule-body');
+        // ---------- Theme ----------
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon   = document.getElementById('theme-icon');
 
-                scheduleBody.innerHTML = '';
-                let currentDate = new Date(startDate);
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+            themeToggle.setAttribute('aria-label', label);
+            themeToggle.title = label;
+        }
 
-                // Generate rows based on the shift sequence
-                shiftSequence.forEach(shiftKey => {
-                    const shift = shifts[shiftKey];
-                    if (!shift) {
-                        console.error("Shift key not found:", shiftKey);
-                        return;
-                    }
+        function initTheme() {
+            const saved = localStorage.getItem('shifts-theme');
+            const prefersDark = window.matchMedia &&
+                window.matchMedia('(prefers-color-scheme: dark)').matches;
+            applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+        }
 
-                    // Create endDate using UTC to avoid daylight saving time issues
-                    const endDate = new Date(Date.UTC(currentDate.getUTCFullYear(), currentDate.getUTCMonth(), currentDate.getUTCDate() + (shift.days - 1)));
+        themeToggle.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            localStorage.setItem('shifts-theme', next);
+        });
 
-                    // Format dates
-                    const dateOptions = { weekday: 'short', day: 'numeric', month: 'short' };
-                    const formattedDate = currentDate.toLocaleDateString('it-IT', dateOptions);
-                    const startDateStr = currentDate.toISOString().split('T')[0];
-                    const endDateStr = endDate.toISOString().split('T')[0];
-                    
-                    console.log(`Current Date: ${currentDate.toLocaleDateString('it-IT')}, End Date: ${endDate.toLocaleDateString('it-IT')}`);
+        initTheme();
 
-                    // Get day name
-                    const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-                    const dayIndex = currentDate.getDay();
-                    const dayName = dayNames[dayIndex];
-
-                    // Check if it's a weekend
-                    const isWeekend = dayIndex === 0 || dayIndex === 6;
-
-                    // Adjust end_time if it's Friday and shift is 'normal'
-                    let endTime = shift.end_time;
-                    if (shiftKey === 'normal' && dayIndex === 5) { // 5 = Friday
-                        endTime = "16:30";
-                    }
-
-                    
-                    // Create table row
-                    const row = document.createElement('tr');
-                    row.classList.add(shift.class);
-                    row.innerHTML = `
-                    <td>${dayName}</td>
-                    <td>${formattedDate}</td>
-                    <td>
-                        <i class="fas fa-${shift.icon} me-2"></i>
-                        ${shift.subject}
-                        </td>
-                        <td>${shift.start_time}</td>
-                        <td>${endTime}</td>
-                        <td>${shift.location}</td>
-                    `;
-                    
-                    scheduleBody.appendChild(row);
-                        
-                    // Add row data for CSV
-                    csvData.push(`"${shift.subject}","${startDateStr}","${shift.start_time}","${endDateStr}","${endTime}","${shift.all_day_event}","${shift.location}"`);
-                    
-                    console.log(`Processing shift: ${shiftKey} on ${startDateStr} (${dayName})`);
-                    
-                    // Move to the next day using UTC to avoid daylight saving time issues
-                    currentDate = new Date(Date.UTC(currentDate.getUTCFullYear(), currentDate.getUTCMonth(), currentDate.getUTCDate() + 1));
-                });
-
-                // Show the output with animation
-                const outputDiv = document.getElementById('output');
-                outputDiv.classList.remove('d-none');
-                setTimeout(() => {
-                    outputDiv.classList.add('show');
-                }, 10);
-                
-                document.getElementById('input-form').style.display = 'none';
+        // ---------- Shift chips (Developer Mode) ----------
+        Object.keys(shifts).forEach(key => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'shift-chip';
+            chip.textContent = key;
+            chip.title = `Add "${key}"`;
+            chip.addEventListener('click', () => {
+                const sep = shiftInput.value && !shiftInput.value.endsWith('\t') ? '\t' : '';
+                shiftInput.value += sep + key;
+                shiftInput.focus();
+                clearError();
             });
+            chipsBox.appendChild(chip);
+        });
 
-            // Handle back button
-            document.getElementById('back-btn').addEventListener('click', function(e) {
-                e.preventDefault();
-                csvData = [];
-                document.getElementById('output').classList.remove('show');
-                setTimeout(() => {
-                    document.getElementById('output').classList.add('d-none');
-                    document.getElementById('input-form').style.display = 'block';
-                }, 300);
-            });
+        // ---------- Developer Mode toggle (press "D") ----------
+        let devMode = false;
 
-            // Handle CSV download
-            document.getElementById('download-btn').onclick = function () {
-                const header = "Subject,Start Date,Start Time,End Date,End Time,All Day Event,Location\n";
-                const blob = new Blob([header + csvData.join("\n")], { type: 'text/csv' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'schedule.csv';
-                a.click();
-                URL.revokeObjectURL(url);
-            };
+        document.addEventListener('keydown', (e) => {
+            const tag = (e.target.tagName || '').toLowerCase();
+            const isTyping = tag === 'input' || tag === 'textarea' || e.target.isContentEditable;
+            if (isTyping) return;
 
-            // Keyboard shortcut for tab in textarea        
-            document.getElementById('shift-input').addEventListener('keydown', function(e) {
-                if (e.key === 'Tab') {
-                    e.preventDefault();
-                    
-                    const start = this.selectionStart;
-                    const end = this.selectionEnd;
-                    
-                    this.value = this.value.substring(0, start) + '\t' + this.value.substring(end);
-                    this.selectionStart = this.selectionEnd = start + 1;
+            if (e.key === 'd' || e.key === 'D') {
+                devMode = !devMode;
+                chipsWrapper.classList.toggle('hidden', !devMode);
+            }
+        });
+
+        // ---------- Validation ----------
+        function clearError() {
+            errorBox.classList.add('d-none');
+            errorBox.innerHTML = '';
+            shiftInput.classList.remove('is-invalid');
+        }
+
+        function showError(title, details) {
+            let html = `<strong><i class="fas fa-triangle-exclamation me-1"></i>${title}</strong>`;
+            if (details && details.length) {
+                html += '<ul>' + details.map(d => `<li>${d}</li>`).join('') + '</ul>';
+            }
+            errorBox.innerHTML = html;
+            errorBox.classList.remove('d-none');
+            shiftInput.classList.add('is-invalid');
+        }
+
+        function validateInput(startDateValue, rawSequence) {
+            const errors = [];
+
+            if (!startDateValue) {
+                errors.push('Please select a start date.');
+            } else if (isNaN(new Date(startDateValue).getTime())) {
+                errors.push('The start date is not valid.');
+            }
+
+            const tokens = rawSequence
+                .split('\t')
+                .map(s => s.trim())
+                .filter(s => s.length > 0);
+
+            if (tokens.length === 0) {
+                errors.push('Please enter at least one shift.');
+                return { errors, tokens: [] };
+            }
+
+            const invalid = [];
+            tokens.forEach((token, idx) => {
+                if (!Object.prototype.hasOwnProperty.call(shifts, token)) {
+                    invalid.push({ token, idx: idx + 1 });
                 }
             });
 
-            
-        </script>
-    </body>
+            if (invalid.length) {
+                const list = invalid.map(i => `"${i.token}" (position ${i.idx})`).join(', ');
+                errors.push(`Unknown shift value${invalid.length > 1 ? 's' : ''}: ${list}.`);
+            }
 
-    </html>
+            return { errors, tokens };
+        }
+
+        // ---------- Submit ----------
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            clearError();
+
+            const startDateValue = startDateEl.value;
+            const rawSequence = shiftInput.value;
+
+            const { errors, tokens } = validateInput(startDateValue, rawSequence);
+
+            if (errors.length) {
+                showError('Please fix the following before generating:', errors);
+                if (!startDateValue) startDateEl.focus();
+                else shiftInput.focus();
+                return;
+            }
+
+            const startDate = new Date(startDateValue);
+            scheduleBody.innerHTML = '';
+            csvData = [];
+
+            let currentDate = new Date(startDate);
+
+            tokens.forEach(shiftKey => {
+                const shift = shifts[shiftKey];
+
+                const endDate = new Date(Date.UTC(
+                    currentDate.getUTCFullYear(),
+                    currentDate.getUTCMonth(),
+                    currentDate.getUTCDate() + (shift.days - 1)
+                ));
+
+                const dateOptions = { weekday: 'short', day: 'numeric', month: 'short' };
+                const formattedDate = currentDate.toLocaleDateString('it-IT', dateOptions);
+                const startDateStr = currentDate.toISOString().split('T')[0];
+                const endDateStr = endDate.toISOString().split('T')[0];
+
+                const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                const dayIndex = currentDate.getDay();
+                const dayName = dayNames[dayIndex];
+
+                let endTime = shift.end_time;
+                if (shiftKey === 'normal' && dayIndex === 5) {
+                    endTime = "16:30";
+                }
+
+                const row = document.createElement('tr');
+                row.classList.add(shift.class);
+                row.innerHTML = `
+                    <td>${dayName}</td>
+                    <td>${formattedDate}</td>
+                    <td>
+                        <span class="shift-cell">
+                            <i class="fas fa-${shift.icon}"></i>
+                            ${shift.subject}
+                        </span>
+                    </td>
+                    <td>${shift.start_time}</td>
+                    <td>${endTime}</td>
+                    <td>${shift.location}</td>
+                `;
+                scheduleBody.appendChild(row);
+
+                csvData.push(`"${shift.subject}","${startDateStr}","${shift.start_time}","${endDateStr}","${endTime}","${shift.all_day_event}","${shift.location}"`);
+
+                currentDate = new Date(Date.UTC(
+                    currentDate.getUTCFullYear(),
+                    currentDate.getUTCMonth(),
+                    currentDate.getUTCDate() + 1
+                ));
+            });
+
+            outputDiv.classList.remove('d-none');
+            requestAnimationFrame(() => outputDiv.classList.add('show'));
+            inputForm.style.display = 'none';
+        });
+
+        // ---------- Back ----------
+        document.getElementById('back-btn').addEventListener('click', function (e) {
+            e.preventDefault();
+            csvData = [];
+            outputDiv.classList.remove('show');
+            setTimeout(() => {
+                outputDiv.classList.add('d-none');
+                inputForm.style.display = 'block';
+            }, 300);
+        });
+
+        // ---------- Download ----------
+        document.getElementById('download-btn').onclick = function () {
+            const header = "Subject,Start Date,Start Time,End Date,End Time,All Day Event,Location\n";
+            const blob = new Blob([header + csvData.join("\n")], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'schedule.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        };
+
+        // ---------- Tab support ----------
+        shiftInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+                this.value = this.value.substring(0, start) + '\t' + this.value.substring(end);
+                this.selectionStart = this.selectionEnd = start + 1;
+            }
+        });
+
+        shiftInput.addEventListener('input', clearError);
+        startDateEl.addEventListener('input', clearError);
+        document.getElementById('reset-btn').addEventListener('click', clearError);
+
+        // ---------- Easter egg: press "N" ----------
+        const easterModal = document.getElementById('easter-modal');
+        const easterModalClose = document.getElementById('easter-modal-close');
+
+        function openEasterModal() {
+            easterModal.classList.add('show');
+        }
+        function closeEasterModal() {
+            easterModal.classList.remove('show');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const tag = (e.target.tagName || '').toLowerCase();
+            const isTyping = tag === 'input' || tag === 'textarea' || e.target.isContentEditable;
+            if (isTyping) return;
+            if (e.key === 'n' || e.key === 'N') {
+                openEasterModal();
+            }
+        });
+
+        easterModalClose.addEventListener('click', closeEasterModal);
+        easterModal.addEventListener('click', (e) => {
+            if (e.target === easterModal) closeEasterModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && easterModal.classList.contains('show')) {
+                closeEasterModal();
+            }
+        });
+
+        // ---------- Footer year ----------
+        (function () {
+            const year = new Date().getFullYear();
+            if (year > 2024) {
+                document.getElementById('year-suffix').textContent = '-' + year;
+            }
+        })();
+    </script>
+</body>
+
+</html>
